@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리 학교 축제 부스 안내 지도</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hidden-section { display: none; }
+        .active-btn { background-color: #3b82f6 !important; color: white !important; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+    <header class="bg-blue-600 text-white p-4 shadow-md sticky top-0 z-50">
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold cursor-pointer" onclick="goHome()"><i class="fa-solid fa-map-location-dot mr-2"></i>축제 부스 가이드</h1>
+            <button onclick="openQRModal()" class="bg-blue-700 hover:bg-blue-800 px-3 py-1.5 rounded-lg text-sm font-medium transition">
+                <i class="fa-solid fa-qrcode mr-1"></i> QR 코드
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto p-4 pb-24">
+
+        <section id="home-view">
+            <div class="relative my-4">
+                <input type="text" id="search-input" oninput="searchBooths()" placeholder="부스 이름이나 동아리명을 검색하세요..." 
+                       class="w-full p-3.5 pl-11 bg-white border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-4.5 text-gray-400"></i>
+            </div>
+
+            <div class="mb-6">
+                <h3 class="text-sm font-semibold text-gray-500 mb-2 px-1">카테고리별 보기</h3>
+                <div class="flex gap-2 overflow-x-auto pb-2" style="-webkit-overflow-scrolling: touch;">
+                    <button onclick="filterCategory('전체', this)" class="category-btn active-btn shrink-0 px-4 py-2 bg-white border border-gray-200 rounded-full text-xs font-semibold shadow-sm transition">전체</button>
+                    <button onclick="filterCategory('물리', this)" class="category-btn shrink-0 px-4 py-2 bg-white border border-gray-200 rounded-full text-xs font-semibold shadow-sm transition">📁 물리</button>
+                    <button onclick="filterCategory('화학', this)" class="category-btn shrink-0 px-4 py-2 bg-white border border-gray-200 rounded-full text-xs font-semibold shadow-sm transition">🧪 화학</button>
+                    <button onclick="filterCategory('생명', this)" class="category-btn shrink-0 px-4 py-2 bg-white border border-gray-200 rounded-full text-xs font-semibold shadow-sm transition">🌿 생명</button>
+                    <button onclick="filterCategory('지구', this)" class="category-btn shrink-0 px-4 py-2 bg-white border border-gray-200 rounded-full text-xs font-semibold shadow-sm transition">🌍 지구</button>
+                    <button onclick="filterCategory('컴퓨터', this)" class="category-btn shrink-0 px-4 py-2 bg-white border border-gray-200 rounded-full text-xs font-semibold shadow-sm transition">💻 컴퓨터</button>
+                    <button onclick="filterCategory('항공우주', this)" class="category-btn shrink-0 px-4 py-2 bg-white border border-gray-200 rounded-full text-xs font-semibold shadow-sm transition">🚀 항공우주</button>
+                </div>
+            </div>
+
+            <div id="search-results-section" class="hidden-section mb-6">
+                <h3 class="text-md font-bold text-gray-700 mb-3" id="result-title">검색 결과</h3>
+                <div id="search-results-list" class="space-y-3"></div>
+                <hr class="my-6 border-gray-200">
+            </div>
+
+            <div id="building-list-section">
+                <h3 class="text-md font-bold text-gray-700 mb-3 px-1">학교 건물 선택</h3>
+                <div class="grid grid-cols-1 gap-3" id="building-container">
+                    </div>
+            </div>
+        </section>
+
+
+        <section id="club-view" class="hidden-section">
+            <button onclick="goBack('home')" class="mb-4 text-sm font-medium text-blue-600 hover:text-blue-800">
+                <i class="fa-solid fa-chevron-left mr-1"></i> 건물 목록으로 돌아가기
+            </button>
+            <h2 id="selected-building-title" class="text-xl font-bold text-gray-800 mb-4 bg-blue-50 p-3 rounded-lg border-l-4 border-blue-500">본관</h2>
+            <div class="space-y-3" id="club-container">
+                </div>
+        </section>
+
+
+        <section id="booth-view" class="hidden-section">
+            <button id="booth-back-btn" onclick="goBack('club')" class="mb-4 text-sm font-medium text-blue-600 hover:text-blue-800">
+                <i class="fa-solid fa-chevron-left mr-1"></i> 동아리 목록으로 돌아가기
+            </button>
+            
+            <div class="bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100">
+                <img id="booth-detail-image" src="" alt="부스 사진" class="w-full h-52 object-cover bg-gray-200">
+                <div class="p-5">
+                    <span id="booth-detail-category" class="inline-block bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-md font-semibold mb-2">카테고리</span>
+                    <h2 id="booth-detail-name" class="text-2xl font-bold text-gray-800 mb-1">부스 이름</h2>
+                    <p id="booth-detail-club" class="text-sm text-gray-500 mb-4">동아리 이름</p>
+                    
+                    <div class="mb-5 bg-gray-50 p-3 rounded-xl border border-gray-100">
+                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1"><i class="fa-solid fa-location-dot mr-1 text-red-500"></i> 정확한 위치</h4>
+                        <p id="booth-detail-location" class="text-gray-700 font-medium">본관 2층 과학실</p>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1"><i class="fa-solid fa-circle-info mr-1 text-blue-500"></i> 부스 설명</h4>
+                        <p id="booth-detail-desc" class="text-gray-600 leading-relaxed text-sm">부스 설명이 들어갑니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="qr-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full text-center shadow-xl">
+            <h3 class="text-lg font-bold text-gray-800 mb-2">친구들에게 공유하기</h3>
+            <p class="text-xs text-gray-500 mb-4">QR코드를 스캔하면 이 안내 지도로 접속합니다.</p>
+            <div class="bg-gray-100 p-4 rounded-xl inline-block mb-4">
+                <img id="qr-image" src="" alt="QR Code" class="w-48 h-48 mx-auto">
+            </div>
+            <button onclick="closeQRModal()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-medium py-2.5 rounded-xl transition text-sm">
+                닫기
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 1. 축제 부스 데이터 구성 (축제 정보에 맞게 이 부분을 수정하세요!)
+        const festivalData = {
+            buildings: [
+                {
+                    id: "building1",
+                    name: "창조관 (본관)",
+                    description: "1학년 교실 및 과학 실험실이 있는 건물입니다.",
+                    clubs: [
+                        {
+                            id: "club1",
+                            name: "아인슈타인 (물리동아리)",
+                            booth: {
+                                name: "물리야 놀자! 미니 레일건 체험",
+                                category: "물리",
+                                location: "창조관 3층 물리실험실",
+                                description: "전자기력을 이용해 물체를 날려보내는 미니 레일건을 직접 조립하고 발사해보는 체험형 부스입니다! 과녁을 맞추면 상품 증정!",
+                                image: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=500&auto=format&fit=crop" // 테스트용 이미지
+                            }
+                        },
+                        {
+                            id: "club2",
+                            name: "H2O (화학동아리)",
+                            booth: {
+                                name: "알록달록 비밀 신호등 용액 만들기",
+                                category: "화학",
+                                location: "창조관 3층 화학실험실",
+                                description: "산화 환원 반응을 이용해 흔들 때마다 색이 변하는 신비한 신호등 액체를 직접 만들고 가져갈 수 있는 시연 부스입니다.",
+                                image: "https://images.unsplash.com/photo-1617155093730-a8bf47be792d?w=500&auto=format&fit=crop"
+                            }
+                        }
+                    ]
+                },
+                {
+                    id: "building2",
+                    name: "미래관 (정보동아리동)",
+                    description: "컴퓨터실과 동아리실이 모여있는 건물입니다.",
+                    clubs: [
+                        {
+                            id: "club3",
+                            name: "인터페이스 (컴퓨터동아리)",
+                            booth: {
+                                name: "부스 안내 지도로 보물찾기 게임",
+                                category: "컴퓨터",
+                                location: "미래관 2층 제1컴퓨터실",
+                                description: "직접 개발한 미니 웹 게임을 플레이하고 랭킹 안에 들면 맛있는 간식을 드립니다. 코딩 상담도 진행해요!",
+                                image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&auto=format&fit=crop"
+                            }
+                        },
+                        {
+                            id: "club4",
+                            name: "나사(NASA) (항공우주동아리)",
+                            booth: {
+                                name: "물로켓 발사 시뮬레이션 및 제작",
+                                category: "항공우주",
+                                location: "미래관 앞 잔디마당 및 1층 로비",
+                                description: "에어로켓과 물로켓의 원리를 배우고 직접 커스텀 로켓을 만들어 운동장에서 날려보는 액티비티 부스입니다.",
+                                image: "https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?w=500&auto=format&fit=crop"
+                            }
+                        }
+                    ]
+                }
+            ]
+        };
+
+        let currentBuildingId = "";
+
+        // 페이지 초기화 및 건물 렌더링
+        window.onload = function() {
+            renderBuildings();
+            generateQR();
+        };
+
+        // 건물 목록 화면 그리기
+        function renderBuildings() {
+            const container = document.getElementById('building-container');
+            container.innerHTML = '';
+            
+            festivalData.buildings.forEach(b => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:border-blue-400 transition cursor-pointer flex justify-between items-center";
+                card.onclick = () => showClubs(b.id);
+                card.innerHTML = `
+                    <div>
+                        <h4 class="font-bold text-gray-800 text-md"><i class="fa-solid fa-building text-blue-500 mr-2"></i>${b.name}</h4>
+                        <p class="text-xs text-gray-500 mt-1">${b.description}</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-gray-300 text-sm"></i>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 특정 건물의 동아리 목록 화면으로 이동
+        function showClubs(buildingId) {
+            currentBuildingId = buildingId;
+            const building = festivalData.buildings.find(b => b.id === buildingId);
+            
+            document.getElementById('selected-building-title').innerHTML = `<i class="fa-solid fa-building mr-2 text-blue-600"></i>${building.name}`;
+            
+            const container = document.getElementById('club-container');
+            container.innerHTML = '';
+
+            building.clubs.forEach(c => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition cursor-pointer";
+                card.onclick = () => showBoothDetail(c.booth, c.name, 'club');
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="bg-gray-100 text-gray-600 text-2xs px-2 py-0.5 rounded font-bold">${c.booth.category}</span>
+                        <span class="text-xs text-blue-600 font-semibold"><i class="fa-solid fa-location-dot mr-1"></i>${c.booth.location.split(' ').pop()}</span>
+                    </div>
+                    <h4 class="font-bold text-gray-800 text-sm mb-1">${c.name}</h4>
+                    <p class="text-xs text-gray-500 line-clamp-1">${c.booth.name}</p>
+                `;
+                container.appendChild(card);
+            });
+
+            switchView('club');
+        }
+
+        // 부스 상세 화면 보기 (어디서 진입했는지에 따라 뒤로가기 버튼이 바뀜)
+        function showBoothDetail(booth, clubName, fromSrc) {
+            document.getElementById('booth-detail-image').src = booth.image;
+            document.getElementById('booth-detail-category').innerText = booth.category;
+            document.getElementById('booth-detail-name').innerText = booth.name;
+            document.getElementById('booth-detail-club').innerText = clubName;
+            document.getElementById('booth-detail-location').innerText = booth.location;
+            document.getElementById('booth-detail-desc').innerText = booth.description;
+
+            // 뒤로가기 동선 제어
+            const backBtn = document.getElementById('booth-back-btn');
+            if (fromSrc === 'club') {
+                backBtn.onclick = () => switchView('club');
+                backBtn.innerHTML = `<i class="fa-solid fa-chevron-left mr-1"></i> 동아리 목록으로 돌아가기`;
+            } else {
+                backBtn.onclick = () => { switchView('home'); goHome(); };
+                backBtn.innerHTML = `<i class="fa-solid fa-chevron-left mr-1"></i> 홈으로 돌아가기`;
+            }
+
+            switchView('booth');
+        }
+
+        // 검색 기능
+        function searchBooths() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const resultSection = document.getElementById('search-results-section');
+            const resultList = document.getElementById('search-results-list');
+            const buildingSection = document.getElementById('building-list-section');
+
+            // 검색창이 비었을 때 카테고리 필터가 '전체'라면 홈화면 초기화
+            if (!query) {
+                const activeCategory = document.querySelector('.category-btn.active-btn').innerText;
+                if (activeCategory === '전체') {
+                    resultSection.className = "hidden-section mb-6";
+                    buildingSection.classList.remove('hidden-section');
+                    return;
+                }
+            }
+
+            buildingSection.classList.add('hidden-section');
+            resultSection.className = "block mb-6";
+            document.getElementById('result-title').innerText = `"${query}" 검색 결과`;
+
+            let resultsHTML = '';
+            
+            festivalData.buildings.forEach(b => {
+                b.clubs.forEach(c => {
+                    if (c.name.toLowerCase().includes(query) || c.booth.name.toLowerCase().includes(query)) {
+                        resultsHTML += createResultCardHtml(c, b.name);
+                    }
+                });
+            });
+
+            resultList.innerHTML = resultsHTML || `<p class="text-sm text-gray-400 text-center py-4">일치하는 부스가 없습니다.</p>`;
+        }
+
+        // 카테고리 필터링 기능
+        function filterCategory(category, btnElement) {
+            // 버튼 활성화 스타일 교체
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active-btn'));
+            btnElement.classList.add('active-btn');
+
+            const resultSection = document.getElementById('search-results-section');
+            const resultList = document.getElementById('search-results-list');
+            const buildingSection = document.getElementById('building-list-section');
+            document.getElementById('search-input').value = ''; // 카테고리 누르면 검색창 리셋
+
+            if (category === '전체') {
+                resultSection.className = "hidden-section mb-6";
+                buildingSection.classList.remove('hidden-section');
+                return;
+            }
+
+            buildingSection.classList.add('hidden-section');
+            resultSection.className = "block mb-6";
+            document.getElementById('result-title').innerText = `📌 '${category}' 부스 모아보기`;
+
+            let resultsHTML = '';
+            festivalData.buildings.forEach(b => {
+                b.clubs.forEach(c => {
+                    if (c.booth.category === category) {
+                        resultsHTML += createResultCardHtml(c, b.name);
+                    }
+                });
+            });
+
+            resultList.innerHTML = resultsHTML || `<p class="text-sm text-gray-400 text-center py-4">'${category}' 카테고리의 부스가 아직 없습니다.</p>`;
+        }
+
+        // 검색/카테고리 결과 카드 HTML 템플릿 생성 변환기
+        function createResultCardHtml(club, buildingName) {
+            // 객체를 문자열 인자로 안전하게 넘기기 위해 탈출 처리하여 함수 호출형태로 저장
+            const boothDataStr = JSON.stringify(club.booth).replace(/"/g, '&quot;');
+            return `
+                <div onclick="showBoothDetail(${boothDataStr}, '${club.name}', 'search')" class="bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm hover:border-blue-300 transition cursor-pointer">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="bg-blue-50 text-blue-600 text-2xs px-2 py-0.5 rounded font-bold">${club.booth.category}</span>
+                        <span class="text-2xs text-gray-400">${buildingName}</span>
+                    </div>
+                    <h4 class="font-bold text-gray-800 text-sm">${club.booth.name}</h4>
+                    <p class="text-xs text-gray-500 mt-0.5">${club.name} | <span class="text-red-500 font-medium">${club.booth.location}</span></p>
+                </div>
+            `;
+        }
+
+        // 화면 전환용 유틸리티 함수
+        function switchView(viewName) {
+            document.getElementById('home-view').className = viewName === 'home' ? 'block' : 'hidden-section';
+            document.getElementById('club-view').className = viewName === 'club' ? 'block' : 'hidden-section';
+            document.getElementById('booth-view').className = viewName === 'booth' ? 'block' : 'hidden-section';
+            window.scrollTo(0,0);
+        }
+
+        function goBack(target) {
+            switchView(target);
+        }
+
+        function goHome() {
+            document.getElementById('search-input').value = '';
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active-btn'));
+            document.querySelectorAll('.category-btn')[0].classList.add('active-btn');
+            document.getElementById('search-results-section').className = "hidden-section mb-6";
+            document.getElementById('building-list-section').classList.remove('hidden-section');
+            switchView('home');
+        }
+
+        // 현재 웹페이지 URL 기반으로 QR코드 자동 생성 (오픈 API 이용)
+        function generateQR() {
+            const currentUrl = window.location.href;
+            const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(currentUrl)}`;
+            document.getElementById('qr-image').src = qrImgUrl;
+        }
+
+        function openQRModal() { document.getElementById('qr-modal').classList.remove('hidden'); }
+        function closeQRModal() { document.getElementById('qr-modal').classList.add('hidden'); }
+    </script>
+</body>
+</html>
